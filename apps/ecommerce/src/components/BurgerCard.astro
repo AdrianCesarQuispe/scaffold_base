@@ -1,0 +1,27 @@
+---
+import { LEVELS, formatPrice } from '../data/burgers.js';
+
+const { burger } = Astro.props;
+const level = LEVELS[burger.level];
+---
+
+<article class="burger-card" data-category={burger.category}>
+  <div class="burger-media">
+    <img src={burger.image} alt={burger.name} loading="lazy" width="800" height="600" />
+    <span class={`level-badge level-${level.tone}`} title={`Nivel de especialidad ${burger.level} de 5`}>
+      <span class="level-dots" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((n) => <i class={n <= burger.level ? 'on' : ''}></i>)}
+      </span>
+      {level.label}
+    </span>
+  </div>
+  <div class="burger-body">
+    <p class="burger-category">{burger.category}</p>
+    <h3>{burger.name}</h3>
+    <p class="burger-tagline">{burger.tagline}</p>
+    <div class="burger-footer">
+      <span class="burger-price">{formatPrice(burger.price)}</span>
+      <button type="button" class="btn btn-outline" data-detail={burger.slug}>Ver detalles</button>
+    </div>
+  </div>
+</article>

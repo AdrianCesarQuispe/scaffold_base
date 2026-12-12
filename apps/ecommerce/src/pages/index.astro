@@ -1,6 +1,11 @@
 ---
-// apps/ecommerce/src/pages/index.astro
-const title = "Bienvenidos a NextCollege";
+// apps/ecommerce/src/pages/index.astro — Landing comercial de Hamburger Rapid
+import BurgerCard from '../components/BurgerCard.astro';
+import { BURGERS, LEVELS } from '../data/burgers.js';
+
+const title = 'Hamburger Rapid — Hamburguesas premium, listas en minutos';
+const categories = ['Todas', ...new Set(BURGERS.map((b) => b.category))];
+const hero = BURGERS[0];
 ---
 
 <!DOCTYPE html>
@@ -8,127 +13,381 @@ const title = "Bienvenidos a NextCollege";
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hamburger Rapid: hamburguesas clásicas y especiales hechas al momento. Conoce el Rey de las Burgers y nuestro menú destacado." />
+  <meta name="theme-color" content="#FBF8F3" />
   <title>{title}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #090d16;
-      --card: #131b2e;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --primary: #2563eb;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-      text-align: center;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(37, 99, 235, 0.1);
-      border: 1px solid rgba(37, 99, 235, 0.3);
-      color: #38bdf8;
-      padding: 0.4rem 1rem;
-      border-radius: 9999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 1.5rem;
-    }
-    h1 {
-      font-size: 3.5rem;
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 1.25rem;
-      background: linear-gradient(135deg, #ffffff 40%, #94a3b8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    p {
-      color: var(--text-muted);
-      font-size: 1.2rem;
-      max-width: 600px;
-      margin-bottom: 2.5rem;
-      line-height: 1.6;
-    }
-    .nav-cards {
-      display: flex;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      justify-content: center;
-      max-width: 700px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 1.25rem 1.75rem;
-      border-radius: 1rem;
-      text-decoration: none;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: all 0.2s;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--primary);
-      box-shadow: 0 15px 30px rgba(0,0,0,0.4);
-    }
-    footer {
-      margin-top: 4rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <div class="badge">🚀 Scaffold Base &bull; MasterClass CI/CD</div>
-  <h1>Bienvenidos a NextCollege</h1>
-  <p>
-    Plataforma base lista para desarrollo acelerado con Inteligencia Artificial y Entrega Continua en Dokploy.
-  </p>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="logo" aria-label="Hamburger Rapid, inicio">
+        <span class="logo-mark">HR</span>
+        <span>Hamburger <strong>Rapid</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#menu">Menú</a>
+        <a href="#niveles">Especialidades</a>
+        <a href="#como-pedir">Cómo pedir</a>
+      </nav>
+      <a href="/app" class="btn btn-primary btn-sm">Pedir ahora</a>
+    </div>
+  </header>
 
-  <div class="nav-cards">
-    <a href="/app" class="card">
-      <span style="font-size: 1.5rem;">📱</span>
-      <div style="text-align: left;">
-        <div>Ver PWA Mobile</div>
-        <small style="color: var(--text-muted); font-size: 0.75rem;">/app</small>
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Nuevo · Temporada 2026</span>
+          <h1>Hamburguesas de autor, <em>a velocidad rapid.</em></h1>
+          <p class="lead">
+            Carne Angus sellada al carbón, pan brioche horneado cada mañana y salsas de la casa.
+            Del grill a tu mesa en menos de 15 minutos.
+          </p>
+          <div class="hero-actions">
+            <a href="#menu" class="btn btn-primary">Ver el menú</a>
+            <a href="/app" class="btn btn-ghost">Pedir desde la app →</a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>10</dt><dd>variantes destacadas</dd></div>
+            <div><dt>&lt;15 min</dt><dd>tiempo promedio</dd></div>
+            <div><dt>4.9★</dt><dd>valoración clientes</dd></div>
+          </dl>
+        </div>
+        <div class="hero-visual">
+          <img src={hero.image} alt={hero.name} width="800" height="600" />
+          <div class="hero-tag">
+            <span class="level-badge level-signature">Signature</span>
+            <strong>{hero.name}</strong>
+            <span>{hero.tagline}</span>
+          </div>
+        </div>
       </div>
-    </a>
-    <a href="/admin" class="card">
-      <span style="font-size: 1.5rem;">⚙️</span>
-      <div style="text-align: left;">
-        <div>Panel Administrativo</div>
-        <small style="color: var(--text-muted); font-size: 0.75rem;">/admin</small>
-      </div>
-    </a>
-    <a href="/api/health" class="card">
-      <span style="font-size: 1.5rem;">🩺</span>
-      <div style="text-align: left;">
-        <div>Health Check API</div>
-        <small style="color: var(--text-muted); font-size: 0.75rem;">/api/health</small>
-      </div>
-    </a>
-  </div>
+    </section>
 
-  <footer>
-    NextCollege Scaffold &bull; Astro + React + Node.js + MySQL + Dokploy
+    <section id="menu" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Catálogo destacado</span>
+            <h2>Nuestras 10 favoritas</h2>
+          </div>
+          <div class="chips" role="tablist" aria-label="Filtrar por categoría">
+            {categories.map((c, i) => (
+              <button type="button" class={`chip ${i === 0 ? 'active' : ''}`} data-filter={c}>{c}</button>
+            ))}
+          </div>
+        </div>
+        <div class="grid">
+          {BURGERS.map((burger) => <BurgerCard burger={burger} />)}
+        </div>
+      </div>
+    </section>
+
+    <section id="niveles" class="section section-alt">
+      <div class="container">
+        <span class="eyebrow">Nivel de especialidad</span>
+        <h2>Cada burger tiene su categoría</h2>
+        <p class="section-lead">Del sabor clásico de siempre a nuestras creaciones de firma. El badge te dice qué tan especial es cada receta.</p>
+        <ol class="levels">
+          {Object.entries(LEVELS).map(([n, l]) => (
+            <li>
+              <span class={`level-badge level-${l.tone}`}>{l.label}</span>
+              <span class="levels-n">Nivel {n}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="como-pedir" class="section">
+      <div class="container cta-band">
+        <div>
+          <span class="eyebrow">Hamburger Rapid App</span>
+          <h2>Pide en tres toques</h2>
+          <ol class="steps">
+            <li><strong>Elige</strong> tu burger favorita del menú.</li>
+            <li><strong>Aprovecha</strong> las ofertas exclusivas de la app.</li>
+            <li><strong>Sigue</strong> tu orden en tiempo real hasta tu puerta.</li>
+          </ol>
+        </div>
+        <a href="/app" class="btn btn-primary btn-lg">Abrir la app</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo"><span class="logo-mark">HR</span><span>Hamburger <strong>Rapid</strong></span></span>
+      <span class="muted">© 2026 Hamburger Rapid · Lun a Dom, 11:00 – 23:00</span>
+      <a href="/admin" class="muted">Acceso administración</a>
+    </div>
   </footer>
+
+  <dialog id="detail" class="modal" aria-labelledby="detail-name">
+    <form method="dialog" class="modal-close-form">
+      <button class="modal-close" aria-label="Cerrar">×</button>
+    </form>
+    <img id="detail-img" alt="" width="800" height="600" />
+    <div class="modal-body">
+      <div class="modal-top">
+        <span id="detail-badge" class="level-badge"></span>
+        <span id="detail-category" class="burger-category"></span>
+      </div>
+      <h3 id="detail-name"></h3>
+      <p id="detail-desc" class="muted"></p>
+      <ul id="detail-ingredients" class="ingredients"></ul>
+      <dl class="detail-facts">
+        <div><dt>Calorías</dt><dd id="detail-kcal"></dd></div>
+        <div><dt>Preparación</dt><dd id="detail-prep"></dd></div>
+        <div><dt>Precio</dt><dd id="detail-price"></dd></div>
+      </dl>
+      <a href="/app" class="btn btn-primary btn-block">Ordenar en la app</a>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="burger-data" set:html={JSON.stringify({ burgers: BURGERS, levels: LEVELS })}></script>
+
+  <script>
+    const { burgers, levels } = JSON.parse(document.getElementById('burger-data')!.textContent || '{}');
+    const dialog = document.getElementById('detail') as HTMLDialogElement;
+    const $ = (id: string) => document.getElementById(id)!;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-detail]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const b = burgers.find((x: { slug: string }) => x.slug === btn.dataset.detail);
+        if (!b) return;
+        const level = levels[b.level];
+        ($('detail-img') as HTMLImageElement).src = b.image;
+        ($('detail-img') as HTMLImageElement).alt = b.name;
+        $('detail-badge').className = `level-badge level-${level.tone}`;
+        $('detail-badge').textContent = `${level.label} · Nivel ${b.level}`;
+        $('detail-category').textContent = b.category;
+        $('detail-name').textContent = b.name;
+        $('detail-desc').textContent = b.description;
+        $('detail-ingredients').innerHTML = '';
+        b.ingredients.forEach((ing: string) => {
+          const li = document.createElement('li');
+          li.textContent = ing;
+          $('detail-ingredients').appendChild(li);
+        });
+        $('detail-kcal').textContent = `${b.kcal} kcal`;
+        $('detail-prep').textContent = `${b.prepMin} min`;
+        $('detail-price').textContent = `$${b.price.toFixed(2)}`;
+        dialog.showModal();
+      });
+    });
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.toggle('active', c === chip));
+        const f = chip.dataset.filter;
+        document.querySelectorAll<HTMLElement>('.burger-card').forEach((card) => {
+          card.hidden = f !== 'Todas' && card.dataset.category !== f;
+        });
+      });
+    });
+  </script>
+
+  <style is:global>
+    :root {
+      --bg: #fbf8f3;
+      --bg-alt: #f4eee4;
+      --surface: #ffffff;
+      --line: #ece4d8;
+      --ink: #1f1a16;
+      --muted: #6e655b;
+      --accent: #b4521f;
+      --accent-ink: #8f3e14;
+      --accent-soft: #f7e8da;
+      --gold: #b8893a;
+      --shadow: 0 1px 2px rgba(31, 26, 22, 0.04), 0 12px 32px -12px rgba(31, 26, 22, 0.14);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+    .container { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+    .muted { color: var(--muted); }
+    .eyebrow {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      font: inherit; font-weight: 700; font-size: 0.95rem; border-radius: 999px;
+      padding: 0.85rem 1.5rem; border: 1px solid transparent; cursor: pointer;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: var(--accent-ink); }
+    .btn-ghost { color: var(--ink); }
+    .btn-ghost:hover { color: var(--accent); }
+    .btn-outline { background: transparent; border-color: var(--line); color: var(--ink); padding: 0.55rem 1rem; font-size: 0.85rem; }
+    .btn-outline:hover { border-color: var(--ink); }
+    .btn-sm { padding: 0.6rem 1.15rem; font-size: 0.85rem; }
+    .btn-lg { padding: 1rem 2rem; font-size: 1rem; }
+    .btn-block { width: 100%; }
+    .btn:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(251, 248, 243, 0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 1rem; }
+    .logo { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 500; font-size: 1.05rem; }
+    .logo strong { font-weight: 800; }
+    .logo-mark {
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+      background: var(--ink); color: #f3d9a4; font-family: 'Fraunces', serif; font-size: 0.85rem; font-weight: 700;
+    }
+    .nav-links { display: flex; gap: 2rem; font-size: 0.92rem; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Hero */
+    .hero { padding: 4.5rem 0 3.5rem; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3.5rem; align-items: center; }
+    .hero h1 { font-size: clamp(2.5rem, 5vw, 4.1rem); margin-bottom: 1.25rem; }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 520px; margin-bottom: 2rem; }
+    .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2.75rem; }
+    .hero-stats { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+    .hero-stats dt { font-family: 'Fraunces', serif; font-size: 1.7rem; font-weight: 600; }
+    .hero-stats dd { font-size: 0.82rem; color: var(--muted); }
+    .hero-visual { position: relative; }
+    .hero-visual img {
+      width: 100%; aspect-ratio: 4 / 4.3; object-fit: cover; border-radius: 28px;
+      box-shadow: var(--shadow); background: var(--bg-alt);
+    }
+    .hero-tag {
+      position: absolute; left: -1.5rem; bottom: 1.75rem; display: grid; gap: 0.3rem;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 1rem 1.2rem; box-shadow: var(--shadow); max-width: 250px;
+    }
+    .hero-tag strong { font-family: 'Fraunces', serif; font-size: 1.1rem; }
+    .hero-tag > span:last-child { font-size: 0.82rem; color: var(--muted); }
+    .hero-tag .level-badge { position: static; justify-self: start; }
+
+    /* Sections */
+    .section { padding: 5rem 0; }
+    .section-alt { background: var(--bg-alt); border-block: 1px solid var(--line); }
+    .section h2 { font-size: clamp(1.9rem, 3.5vw, 2.6rem); }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2.25rem; }
+    .section-lead { color: var(--muted); max-width: 560px; margin: 0.75rem 0 2rem; }
+    .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .chip {
+      font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.5rem 1rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .chip:hover { color: var(--ink); }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* Grid & cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+    .burger-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .burger-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .burger-card[hidden] { display: none; }
+    .burger-media { position: relative; background: var(--bg-alt); }
+    .burger-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .burger-body { padding: 1.15rem 1.25rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
+    .burger-category { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .burger-body h3 { font-size: 1.3rem; margin: 0.3rem 0 0.35rem; }
+    .burger-tagline { font-size: 0.88rem; color: var(--muted); margin-bottom: 1.1rem; }
+    .burger-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+    .burger-price { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 600; }
+
+    /* Level badges */
+    .level-badge {
+      position: absolute; top: 0.85rem; left: 0.85rem; display: inline-flex; align-items: center; gap: 0.45rem;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.35rem 0.7rem; border-radius: 999px;
+      background: #fff; color: var(--ink); border: 1px solid var(--line);
+    }
+    .level-dots { display: inline-flex; gap: 2px; }
+    .level-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.25; }
+    .level-dots i.on { opacity: 1; }
+    .level-classic { background: #f3efe8; color: #5d554c; border-color: #e4ddd1; }
+    .level-gourmet { background: #eaf0e3; color: #44602c; border-color: #d4e0c6; }
+    .level-special { background: #fbf0d9; color: #8a5a10; border-color: #f0dcb0; }
+    .level-premium { background: var(--accent-soft); color: var(--accent-ink); border-color: #efd0b8; }
+    .level-signature { background: var(--ink); color: #f3d9a4; border-color: var(--ink); }
+
+    .levels { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+    .levels li {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 1.25rem; display: grid; gap: 0.6rem; justify-items: start;
+    }
+    .levels .level-badge { position: static; }
+    .levels-n { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    /* CTA */
+    .cta-band {
+      display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 3rem; box-shadow: var(--shadow);
+    }
+    .steps { margin-top: 1.25rem; padding-left: 1.2rem; display: grid; gap: 0.5rem; color: var(--muted); }
+    .steps strong { color: var(--ink); }
+
+    /* Footer */
+    .footer { border-top: 1px solid var(--line); padding: 2rem 0; font-size: 0.85rem; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal {
+      border: none; border-radius: 24px; padding: 0; width: min(560px, 100% - 2rem);
+      max-height: calc(100vh - 2rem); margin: auto; background: var(--surface); color: var(--ink);
+      box-shadow: 0 30px 80px -20px rgba(31, 26, 22, 0.35); overflow: auto;
+    }
+    .modal::backdrop { background: rgba(31, 26, 22, 0.45); backdrop-filter: blur(4px); }
+    .modal > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--bg-alt); }
+    .modal-close-form { position: absolute; top: 0.75rem; right: 0.75rem; }
+    .modal-close {
+      width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.92);
+      font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--ink);
+    }
+    .modal-body { padding: 1.5rem 1.75rem 1.75rem; display: grid; gap: 0.85rem; }
+    .modal-top { display: flex; align-items: center; gap: 0.75rem; }
+    .modal-top .level-badge { position: static; }
+    .modal-body h3 { font-size: 1.8rem; }
+    .ingredients { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .ingredients li { font-size: 0.8rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--bg-alt); color: var(--muted); }
+    .detail-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; padding: 1rem 0; border-block: 1px solid var(--line); }
+    .detail-facts dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .detail-facts dd { font-weight: 700; font-size: 1.05rem; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .hero-tag { left: 1rem; }
+      .levels { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 520px) {
+      .cta-band { padding: 2rem 1.5rem; }
+      .hero { padding-top: 2.5rem; }
+    }
+  </style>
 </body>
 </html>

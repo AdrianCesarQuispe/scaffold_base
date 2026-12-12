@@ -1,93 +1,167 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BURGERS, formatPrice } from './data/burgers.js';
+import { usePersistentState, DELIVERY_FEE, OFFERS } from './store.js';
+import { MenuScreen } from './screens/MenuScreen.jsx';
+import { OffersScreen } from './screens/OffersScreen.jsx';
+import { OrdersScreen } from './screens/OrdersScreen.jsx';
+import { ProfileScreen } from './screens/ProfileScreen.jsx';
+import { Icon } from './components/Icon.jsx';
+
+const TABS = [
+  { key: 'menu', label: 'Menú', icon: 'menu' },
+  { key: 'offers', label: 'Ofertas', icon: 'tag' },
+  { key: 'orders', label: 'Órdenes', icon: 'bag' },
+  { key: 'profile', label: 'Perfil', icon: 'user' }
+];
+
+const DEFAULT_PROFILE = { name: 'Invitado Rapid', address: 'Av. Principal 123', phone: '' };
 
 export default function App() {
+  const [tab, setTab] = useState('menu');
+  const [cart, setCart] = usePersistentState('hr.cart', []);
+  const [orders, setOrders] = usePersistentState('hr.orders', []);
+  const [profile, setProfile] = usePersistentState('hr.profile', DEFAULT_PROFILE);
+  const [toast, setToast] = useState(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
 
   useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    const handleInstallPrompt = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
-
+    const on = () => setIsOnline(true);
+    const off = () => setIsOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-      window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
     };
   }, []);
 
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) {
-      alert('Para instalar esta PWA: En tu navegador selecciona "Instalar aplicación" o "Agregar a pantalla de inicio".');
-      return;
-    }
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
+  // Cada pestaña empieza arriba, sin heredar el scroll de la anterior.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const cartCount = cart.reduce((n, l) => n + l.qty, 0);
+  const subtotal = cart.reduce((s, l) => s + l.unitPrice * l.qty, 0);
+
+  const addBurger = (burger, qty = 1) => {
+    setCart((prev) => {
+      const key = `burger-${burger.id}`;
+      const found = prev.find((l) => l.key === key);
+      if (found) return prev.map((l) => (l.key === key ? { ...l, qty: l.qty + qty } : l));
+      return [...prev, { key, name: burger.name, detail: burger.category, unitPrice: burger.price, qty, image: burger.image, burgerIds: [burger.id] }];
+    });
+    setToast(`${qty} × ${burger.name} agregada`);
   };
 
+  const addOffer = (offer) => {
+    const items = offer.items.map((id) => BURGERS.find((b) => b.id === id));
+    const base = items.reduce((s, b) => s + b.price, 0);
+    const unitPrice = Math.round(base * (1 - offer.discount) * 100) / 100;
+    setCart((prev) => {
+      const key = `offer-${offer.id}`;
+      const found = prev.find((l) => l.key === key);
+      if (found) return prev.map((l) => (l.key === key ? { ...l, qty: l.qty + 1 } : l));
+      return [...prev, { key, name: offer.title, detail: offer.subtitle, unitPrice, qty: 1, image: items[0].image, burgerIds: offer.items, isOffer: true }];
+    });
+    setToast(`Oferta "${offer.title}" agregada`);
+  };
+
+  const updateQty = (key, delta) => {
+    setCart((prev) => prev.map((l) => (l.key === key ? { ...l, qty: l.qty + delta } : l)).filter((l) => l.qty > 0));
+  };
+
+  const placeOrder = ({ mode, payment, address }) => {
+    const delivery = mode === 'delivery' ? DELIVERY_FEE : 0;
+    const order = {
+      id: `HR-${String(Date.now()).slice(-5)}`,
+      createdAt: Date.now(),
+      lines: cart,
+      subtotal,
+      delivery,
+      total: Math.round((subtotal + delivery) * 100) / 100,
+      mode,
+      payment,
+      address: mode === 'delivery' ? address : 'Recojo en tienda'
+    };
+    setOrders((prev) => [order, ...prev]);
+    setCart([]);
+    setToast(`Orden ${order.id} confirmada`);
+    return order;
+  };
+
+  const resetData = () => {
+    setCart([]);
+    setOrders([]);
+    setProfile(DEFAULT_PROFILE);
+    setToast('Datos de la demo restablecidos');
+  };
+
+  const stats = useMemo(() => {
+    const spent = orders.reduce((s, o) => s + o.total, 0);
+    const counts = {};
+    orders.forEach((o) => o.lines.forEach((l) => l.burgerIds.forEach((id) => { counts[id] = (counts[id] || 0) + l.qty; })));
+    const favId = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+    return {
+      spent,
+      points: Math.floor(spent * 10),
+      orders: orders.length,
+      favorite: favId ? BURGERS.find((b) => b.id === Number(favId)) : null
+    };
+  }, [orders]);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', justifyContent: 'space-between', padding: '28px' }}>
-      {/* Top Header */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#38bdf8' }}>📱 PWA MOBILE</span>
-        <span style={{
-          fontSize: '0.75rem',
-          padding: '4px 10px',
-          borderRadius: '12px',
-          fontWeight: '600',
-          background: isOnline ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-          color: isOnline ? '#10b981' : '#ef4444'
-        }}>
-          {isOnline ? '🟢 Online' : '🔴 Offline'}
-        </span>
-      </header>
-
-      {/* Main Center Message */}
-      <main style={{ textAlign: 'center', margin: 'auto 0' }}>
-        <div style={{ fontSize: '3.8rem', marginBottom: '16px' }}>🎓</div>
-        <h1 style={{ fontSize: '2rem', fontWeight: '800', color: 'white', lineHeight: '1.2', marginBottom: '14px' }}>
-          Bienvenidos a NextCollege
-        </h1>
-        <p style={{ color: '#94a3b8', fontSize: '1rem', lineHeight: '1.6', maxWidth: '320px', margin: '0 auto 28px' }}>
-          Aplicación móvil PWA base lista para ser construida en vivo con Inteligencia Artificial.
-        </p>
-
-        {deferredPrompt && (
-          <button
-            onClick={handleInstallClick}
-            style={{
-              background: '#2563eb',
-              color: 'white',
-              border: 'none',
-              padding: '12px 24px',
-              borderRadius: '8px',
-              fontWeight: '700',
-              cursor: 'pointer',
-              fontSize: '0.9rem',
-              boxShadow: '0 10px 20px rgba(37, 99, 235, 0.3)'
-            }}
-          >
-            📲 Instalar App en Inicio
-          </button>
+    <div className="shell">
+      <main className="screen" key={tab}>
+        {tab === 'menu' && <MenuScreen profile={profile} onAdd={addBurger} isOnline={isOnline} />}
+        {tab === 'offers' && <OffersScreen offers={OFFERS} onAdd={addOffer} />}
+        {tab === 'orders' && (
+          <OrdersScreen
+            cart={cart}
+            orders={orders}
+            subtotal={subtotal}
+            profile={profile}
+            onQty={updateQty}
+            onPlace={placeOrder}
+            onBrowse={() => setTab('menu')}
+          />
+        )}
+        {tab === 'profile' && (
+          <ProfileScreen profile={profile} onSave={setProfile} stats={stats} isOnline={isOnline} onReset={resetData} />
         )}
       </main>
 
-      {/* Footer Navigation */}
-      <footer style={{ textAlign: 'center', borderTop: '1px solid #1e293b', paddingTop: '18px' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '0.85rem' }}>
-          <a href="/" style={{ color: '#38bdf8', textDecoration: 'none', fontWeight: '600' }}>🌐 E-commerce</a>
-          <span style={{ color: '#475569' }}>&bull;</span>
-          <a href="/admin" style={{ color: '#38bdf8', textDecoration: 'none', fontWeight: '600' }}>⚙️ Panel Admin</a>
-        </div>
-      </footer>
+      {cartCount > 0 && tab !== 'orders' && (
+        <button className="cart-bar" onClick={() => setTab('orders')}>
+          <span className="cart-bar-count">{cartCount}</span>
+          <span>Ver carrito</span>
+          <strong>{formatPrice(subtotal)}</strong>
+        </button>
+      )}
+
+      {toast && <div className="toast" role="status">{toast}</div>}
+
+      <nav className="tabbar" aria-label="Navegación principal">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            className={`tab ${tab === t.key ? 'active' : ''}`}
+            onClick={() => setTab(t.key)}
+            aria-current={tab === t.key ? 'page' : undefined}
+          >
+            <span className="tab-icon">
+              <Icon name={t.icon} />
+              {t.key === 'orders' && cartCount > 0 && <span className="tab-dot">{cartCount}</span>}
+            </span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
